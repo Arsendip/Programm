@@ -10,6 +10,7 @@ jobs:
         uses: ArtemSBulgakov/buildozer-action@v1
         id: buildozer
         with:
+        image: kivy/buildozer:stable
           command: buildozer android debug
           buildozer_version: master
       - name: Upload artifacts
