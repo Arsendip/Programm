@@ -6,13 +6,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      
+      - name: Update Docker
+        run: |
+          sudo apt-get update
+          sudo apt-get install --only-upgrade docker-ce docker-ce-cli containerd.io
+
       - name: Build with Buildozer
         uses: ArtemSBulgakov/buildozer-action@v1
         id: buildozer
         with:
-          image: ghcr.io/kivy/buildozer:latest
+          image: kivy/buildozer:stable
           command: buildozer android debug
-          buildozer_version: master
+          buildozer_version: stable
+
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
