@@ -1,31 +1,34 @@
-name: Build APK
+name: Build APK Native
 on: [push]
 
 jobs:
-  build-android:
-    runs-on: ubuntu-latest
+  build:
+    runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
-      
-      - name: Update Docker
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install system dependencies
         run: |
           sudo apt-get update
-          sudo apt-get install --only-upgrade docker-ce docker-ce-cli containerd.io
+          sudo apt-get install -y git zip unzip openjdk-17-jdk python3-pip autoconf libtool pkg-config zlib1g-dev libncurses5-dev libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
+          sudo apt-get install -y build-essential ccache libltdl-dev
 
-      - name: Pull Buildozer image
-        run: docker pull kivy/buildozer:stable
+      - name: Install Buildozer
+        run: |
+          pip3 install --user --upgrade buildozer Cython==0.29.36 virtualenv
 
       - name: Build with Buildozer
-        uses: ArtemSBulgakov/buildozer-action@v1
-        id: buildozer
-        with:
-          image: kivy/buildozer:stable
-          pull_image: false
-          command: buildozer android debug
-          buildozer_version: stable
+        run: |
+          export PATH=$PATH:~/.local/bin
+          buildozer android debug
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
         with:
           name: package
-          path: ${{ steps.buildozer.outputs.filename }}
+          path: bin/*.apk
